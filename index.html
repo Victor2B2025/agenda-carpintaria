@@ -92,6 +92,9 @@ label{display:flex;flex-direction:column;gap:3px;font-weight:500}.w{grid-column:
 <label class="w">Endereço<input name="end"></label>
 <label>Tipo de serviço<input name="tipo" list="tipos" required><datalist id="tipos"><option>Instalação de porta<option>Rodapé<option>Deck<option>Pergolado<option>Manutenção<option>Orçamento / visita</datalist></label>
 <label>Valor (R$)<input name="valor" type="number" min="0" step="0.01"></label>
+<label>Material (R$)<input name="material" type="number" min="0" step="0.01"></label>
+<label>Transporte (R$)<input name="transporte" type="number" min="0" step="0.01"></label>
+<label>Ajudante (R$)<input name="ajudante" type="number" min="0" step="0.01"></label>
 <label>Data<input name="data" type="date" required></label>
 <label>Status<select name="status"><option>Agendado<option>Em andamento<option>Concluído</select></label>
 <label>Pagamento<select name="pago"><option>Pendente<option>Pago</select></label>
@@ -99,7 +102,8 @@ label{display:flex;flex-direction:column;gap:3px;font-weight:500}.w{grid-column:
 <label>Término<input name="fim" type="time" required></label>
 <label class="w">Medidas<textarea name="med" rows="2"></textarea></label>
 <label class="w">Observações<textarea name="obs" rows="2"></textarea></label>
-<label class="w" id="fl">Fotos<input id="fotos" type="file" accept="image/*" multiple></label>
+<label class="w" id="fl">Fotos do antes<input id="fotos" type="file" accept="image/*" multiple></label>
+<label class="w">Fotos do depois<input id="fotos2" type="file" accept="image/*" multiple></label>
 <div class="w" id="msg" role="alert"></div>
 <div class="w bar"><button class="p" id="save">Salvar serviço</button><button type="button" id="cancel">Cancelar</button></div>
 </form>
@@ -265,5 +269,6 @@ render();
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script src="extras.js"></script>
+<script src="mais.js"></script>
 </body>
 </html>
