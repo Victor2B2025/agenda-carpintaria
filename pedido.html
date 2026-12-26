@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedir orçamento</title>
+<style>:root{color-scheme:light dark}body{font:16px system-ui,sans-serif;max-width:480px;margin:auto;padding:20px}label{display:block;margin:12px 0}input,select,textarea,button{display:block;width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #8886;border-radius:12px}button{background:#3b5bfd;color:#fff;font-weight:600;transition:transform .2s}button:active{transform:scale(.96)}.hp{position:absolute;left:-9999px}</style></head>
+<body><h1>Pedir orçamento</h1><p>Portas, rodapés, decks e pergolados.</p>
+<form id="f"><label>Seu nome<input name="cliente" required maxlength="80"></label><label>Telefone / WhatsApp<input name="fone" type="tel" required maxlength="20"></label><label>Endereço<input name="end" required maxlength="200"></label>
+<label>Serviço<select name="tipo"><option>Instalação de porta<option>Rodapé<option>Deck<option>Pergolado<option>Outro</select></label><label>Descreva o serviço<textarea name="obs" rows="4" maxlength="1000"></textarea></label>
+<label>Fotos (até 3)<input id="fotos" type="file" accept="image/*" multiple></label><input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p>Seus dados e fotos serão usados somente para preparar o orçamento e entrar em contato.</p><button>Enviar pedido</button></form><p id="m" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const f=document.getElementById('f'),m=document.getElementById('m');
+f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button'),d=Object.fromEntries(new FormData(f));if(d.site)return;delete d.site;b.disabled=true;m.textContent='Enviando…';
+try{d.fotos=[];for(const x of [...document.getElementById('fotos').files].slice(0,3)){const i=await createImageBitmap(x),k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);d.fotos.push(c.toDataURL('image/jpeg',.6))}
+const r=await supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}}).from('pedidos').insert({dados:d});if(r.error)throw r.error;f.hidden=true;m.textContent='Pedido enviado. Entraremos em contato.'}
+catch(x){m.textContent='Não foi possível enviar. Tente com menos fotos ou fale conosco pelo WhatsApp.';b.disabled=false}};
+</script></body></html>
