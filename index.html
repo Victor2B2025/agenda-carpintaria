@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda da Carpintaria</title>
+<meta name="claude:search" content="Agenda de serviços para carpinteiro, com calendário mensal e anual, dados do cliente, endereço, fotos, horário, valor e status de cada serviço. Tem tema claro e escuro.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edefea;--card:#fff;--ink:#1d2822;--mut:#5d6a62;--line:#cdd3cb;--wood:#86481d;--on:#fff;--tape:#f4c430;--ag:#2563a8;--an:#a85d00;--ok:#2e7d46;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151b18;--card:#202824;--ink:#e8ede9;--mut:#9dab a2;--mut:#9daba2;--line:#38443d;--wood:#dc9a62;--on:#1a1008;--ag:#78b0ee;--an:#f0ac4c;--ok:#70c98a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#151b18;--card:#202824;--ink:#e8ede9;--mut:#9daba2;--line:#38443d;--wood:#dc9a62;--on:#1a1008;--ag:#78b0ee;--an:#f0ac4c;--ok:#70c98a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+main,header{max-width:1100px;margin:auto;padding:14px}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;margin:0}
+h1{font-size:2.1rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.tape{height:16px;background:var(--tape) repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 10px) bottom/100% 7px no-repeat}
+button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;text-decoration:none}
+button{cursor:pointer}
+.p{background:var(--wood);border-color:var(--wood);color:var(--on);font-weight:600}
+[aria-pressed=true]{border-color:var(--wood);box-shadow:inset 0 -3px var(--wood)}
+:focus-visible{outline:3px solid var(--tape);outline-offset:1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--card);border-left:5px solid var(--c);padding:8px 12px}
+.stats b{display:block;font:700 1.6rem 'Barlow Condensed',sans-serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
+.cal>span{text-align:center;color:var(--mut);font-size:.85rem}
+.day{min-height:84px;padding:4px;display:flex;flex-direction:column;gap:2px;text-align:left;overflow:hidden}
+.today{border:2px solid var(--wood)}
+.day.sel{background:color-mix(in srgb,var(--tape) 28%,var(--card))}
+.chip{font-size:.75rem;white-space:nowrap;border-left:3px solid var(--c);padding-left:3px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:10px}
+.year .cal{gap:1px;margin-top:4px}
+.year button.d{padding:3px 0;font-size:.8rem;border:0;background:none}
+.year button.has{background:var(--wood);color:var(--on)}
+.Agendado{--c:var(--ag)}.and{--c:var(--an)}.ok{--c:var(--ok)}
+.job{background:var(--card);border-left:6px solid var(--c);padding:12px;margin-top:8px;overflow-wrap:anywhere}
+.job h3{font-size:1.35rem}
+.job p{margin:4px 0;white-space:pre-line}
+.job img{width:76px;height:76px;object-fit:cover;border-radius:4px;cursor:zoom-in}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(600px,94vw);padding:16px}
+dialog::backdrop{background:#0009}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+label{display:flex;flex-direction:column;gap:3px;font-weight:500}
+.w{grid-column:1/-1}
+#msg{color:var(--an);font-weight:600}
+</style>
+</head>
+<body>
+<div class="tape"></div>
+<header class="bar">
+<h1>Agenda da Carpintaria</h1><span class="sp"></span>
+<button id="bk" hidden>Baixar cópia</button><label class="btn" id="rs" hidden>Restaurar cópia<input type="file" accept=".json" hidden></label>
+<button id="theme">Trocar tema</button>
+<button class="p" id="new">+ Novo serviço</button>
+</header>
+<main>
+<p id="note" role="status">Carregando a agenda…</p>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<button data-v="mes">Mês</button><button data-v="ano">Ano</button><button data-v="lista">Todos os serviços</button>
+<span class="sp"></span>
+<button id="prev" aria-label="Anterior">‹</button><select id="mon" aria-label="Mês"></select><select id="yr" aria-label="Ano"></select><button id="next" aria-label="Próximo">›</button><button id="hoje">Hoje</button>
+</div>
+<div id="view"></div>
+<section id="list" style="margin-top:18px"></section>
+</main>
+<dialog id="dlg">
+<h2 id="dt"></h2>
+<form id="f" class="form">
+<label>Nome do cliente<input name="cliente" required></label>
+<label>Telefone / WhatsApp<input name="fone" type="tel" placeholder="(41) 99999-9999"></label>
+<label class="w">Endereço<input name="end"></label>
+<label>Tipo de serviço<input name="tipo" list="tipos" required><datalist id="tipos"><option>Instalação de porta<option>Rodapé<option>Deck<option>Pergolado<option>Manutenção<option>Orçamento / visita</datalist></label>
+<label>Valor (R$)<input name="valor" type="number" min="0" step="0.01"></label>
+<label>Data<input name="data" type="date" required></label>
+<label>Status<select name="status"><option>Agendado<option>Em andamento<option>Concluído</select></label>
+<label>Início<input name="ini" type="time" required></label>
+<label>Término<input name="fim" type="time" required></label>
+<label class="w">Medidas<textarea name="med" rows="2"></textarea></label>
+<label class="w">Observações<textarea name="obs" rows="2"></textarea></label>
+<label class="w" id="fl">Fotos<input id="fotos" type="file" accept="image/*" multiple></label>
+<div class="w" id="msg" role="alert"></div>
+<div class="w bar"><button class="p" id="save">Salvar serviço</button><button type="button" id="cancel">Cancelar</button></div>
+</form>
+</dialog>
+<dialog id="zoom"><img alt="Foto do serviço" style="max-width:100%"><form method="dialog"><button>Fechar</button></form></dialog>
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement;
+const M='Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro'.split(' ');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cls=s=>s==='Concluído'?'ok':s==='Em andamento'?'and':'Agendado';
+const br=d=>d.split('-').reverse().join('/');
+const T=iso(new Date());
+let jobs=[],y=+T.slice(0,4),m=+T.slice(5,7)-1,sel=T,view='mes',edit=null,db=null,assets=null,ready=false,warned='',q='',fs='',del='';
+
+try{const t=localStorage.getItem('tema');if(t)root.dataset.theme=t}catch(e){}
+$('#theme').onclick=()=>{const d=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=d?'light':'dark';try{localStorage.setItem('tema',root.dataset.theme)}catch(e){}};
+M.forEach((n,i)=>$('#mon').add(new Option(n,i)));
+function years(){const s=$('#yr'),a=+T.slice(0,4),all=[y,a-1,a+5,...jobs.map(j=>+j.data.slice(0,4))];s.length=0;for(let i=Math.min(...all);i<=Math.max(...all);i++)s.add(new Option(i,i));s.value=y}
+
+function grid(yy,mm,mini){
+ let h='<div class="cal">'+['D','S','T','Q','Q','S','S'].map(d=>`<span>${d}</span>`).join('')+'<span></span>'.repeat(new Date(yy,mm,1).getDay());
+ for(let d=1;d<=new Date(yy,mm+1,0).getDate();d++){
+  const k=iso(new Date(yy,mm,d)),l=day(k),c=(k===T?' today':'')+(k===sel?' sel':'');
+  h+=mini?`<button class="d${c}${l.length?' has':''}" data-d="${k}" aria-label="${br(k)}, ${l.length} serviços">${d}</button>`
+  :`<button class="day${c}" data-d="${k}"><b>${d}</b>${l.slice(0,3).map(j=>`<span class="chip ${cls(j.status)}">🔨 ${esc(j.ini)} ${esc(j.cliente)}</span>`).join('')}${l.length>3?`<span class="chip">+${l.length-3}</span>`:''}</button>`;
+ }
+ return h+'</div>';
+}
+const day=k=>jobs.filter(j=>j.data===k);
+function card(j){
+ let n=String(j.fone||'').replace(/\D/g,'');if(n.length===10||n.length===11)n='55'+n;
+ return `<article class="job ${cls(j.status)}"><h3>${esc(j.ini)}–${esc(j.fim)} · ${esc(j.tipo)}</h3>
+<p><b>${esc(j.cliente)}</b> · ${br(j.data)} · ${money(j.valor)}
+${esc(j.fone)}
+${esc(j.end)}${j.med?'\nMedidas: '+esc(j.med):''}${j.obs?'\n'+esc(j.obs):''}</p>
+<div class="bar">${(j.fotos||[]).map(f=>`<img alt="Foto do serviço" src="${esc(f.startsWith('data:')?f:'/_blob/'+f)}">`).join('')}</div>
+<div class="bar" data-id="${esc(j.id)}">${['Agendado','Em andamento','Concluído'].map(s=>`<button data-s="${s}" aria-pressed="${j.status===s}">${s}</button>`).join('')}<span class="sp"></span>
+${n?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}${j.end?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.end)}">Mapa</a>`:''}
+<button data-a="edit">Editar</button><button data-a="del">${del===j.id?'Confirmar exclusão':'Excluir'}</button></div></article>`;
+}
+function cards(){
+ const l=view==='lista'?jobs.filter(j=>(!fs||j.status===fs)&&(j.cliente+j.tipo+j.end+j.fone).toLowerCase().includes(q.toLowerCase())):day(sel);
+ $('#cards').innerHTML=l.map(card).join('')||`<p>${view==='lista'?'Nenhum serviço encontrado.':'Dia livre. Use “+ Novo serviço” para agendar.'}</p>`;
+}
+function render(){
+ jobs.sort((a,b)=>(a.data+a.ini).localeCompare(b.data+b.ini));
+ years();$('#mon').value=m;
+ const mes=jobs.filter(j=>j.data.startsWith(iso(new Date(y,m,1)).slice(0,7)));
+ $('#stats').innerHTML=[['Agendado','Agendados'],['Em andamento','Em andamento'],['Concluído','Concluídos']].map(([s,n])=>`<div class="${cls(s)}"><b>${mes.filter(j=>j.status===s).length}</b>${n} em ${M[m]}</div>`).join('')+`<div style="--c:var(--wood)"><b>${money(mes.reduce((a,j)=>a+(+j.valor||0),0))}</b>Total do mês</div>`;
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+ $('#view').innerHTML=view==='mes'?grid(y,m):view==='ano'?'<div class="year">'+M.map((n,i)=>`<div><h3>${n} ${y}</h3>${grid(y,i,1)}</div>`).join('')+'</div>':'';
+ $('#list').innerHTML=(view==='lista'?`<div class="bar"><input id="q" placeholder="Buscar cliente, serviço, endereço" value="${esc(q)}"><select id="fs"><option value="">Todos os status</option>${['Agendado','Em andamento','Concluído'].map(s=>`<option ${s===fs?'selected':''}>${s}</option>`).join('')}</select></div>`:`<h2>Serviços de ${br(sel)}</h2>`)+'<div id="cards"></div>';
+ cards();
+ if(view==='lista'){$('#q').oninput=e=>{q=e.target.value;cards()};$('#fs').onchange=e=>{fs=e.target.value;cards()}}
+}
+
+const local=()=>localStorage.setItem('servicos',JSON.stringify(jobs));
+async function put(j){
+ const {id,...d}=j;
+ if(db)await db.doc('servicos/'+id).set(d);
+ const i=jobs.findIndex(x=>x.id===id),old=jobs[i];
+ i<0?jobs.push(j):jobs[i]=j;
+ if(!db)try{local()}catch(e){i<0?jobs.pop():jobs[i]=old;throw e}
+ render();
+}
+function open(j){
+ if(!ready){$('#note').textContent='Aguarde a agenda carregar.';return}
+ edit=j||null;warned='';const f=$('#f');f.reset();$('#msg').textContent='';
+ $('#dt').textContent=j?'Editar serviço':'Novo serviço';
+ const v=j||{data:sel,ini:'08:00',fim:'12:00',status:'Agendado'};
+ for(const e of f.elements)if(e.name&&v[e.name]!=null)e.value=v[e.name];
+ $('#dlg').showModal();
+}
+async function photo(file){
+ const b=await createImageBitmap(file),k=Math.min(1,(db?1400:700)/Math.max(b.width,b.height)),c=document.createElement('canvas');
+ c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ if(!db)return c.toDataURL('image/jpeg',.7);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+ return (await assets.upload(blob)).id;
+}
+$('#f').onsubmit=async e=>{
+ e.preventDefault();
+ const d=Object.fromEntries(new FormData(e.target)),msg=$('#msg');
+ if(d.fim<=d.ini){msg.textContent='O término precisa ser depois do início.';return}
+ const c=day(d.data).find(j=>j.id!==edit?.id&&d.ini<j.fim&&d.fim>j.ini),key=d.data+d.ini+d.fim;
+ if(c&&warned!==key){warned=key;msg.textContent=`Conflito: ${c.cliente} já está marcado das ${c.ini} às ${c.fim}. Clique em salvar de novo para marcar mesmo assim.`;return}
+ $('#save').disabled=true;msg.textContent='Salvando…';
+ try{
+  const fotos=[...(edit?.fotos||[])];
+  for(const file of $('#fotos').files)fotos.push(await photo(file));
+  await put({...d,fotos,id:edit?.id||'s'+Date.now()+Math.random().toString(36).slice(2,6)});
+  sel=d.data;y=+sel.slice(0,4);m=+sel.slice(5,7)-1;$('#dlg').close();render();
+ }catch(x){msg.textContent='Não foi possível salvar. Tente de novo ou use menos fotos.'}
+ $('#save').disabled=false;
+};
+$('#list').onclick=async e=>{
+ if(e.target.tagName==='IMG'){$('#zoom img').src=e.target.src;$('#zoom').showModal();return}
+ const b=e.target.closest('button');if(!b)return;
+ const j=jobs.find(x=>x.id===b.parentNode.dataset.id);if(!j)return;
+ try{
+  if(b.dataset.s)await put({...j,status:b.dataset.s});
+  else if(b.dataset.a==='edit')open(j);
+  else if(del!==j.id){del=j.id;cards()}
+  else{if(db)await db.doc('servicos/'+j.id).delete();jobs=jobs.filter(x=>x.id!==j.id);if(!db)local();render()}
+ }catch(x){$('#note').textContent='Não foi possível alterar o serviço. Tente de novo.'}
+};
+$('#view').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;m=+sel.slice(5,7)-1;if(view==='ano')view='mes';render()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
+function go(yy,mm){const d=new Date(yy,mm,1);y=d.getFullYear();m=d.getMonth();sel=iso(d).slice(0,7)===T.slice(0,7)?T:iso(d);render()}
+$('#prev').onclick=()=>view==='ano'?go(y-1,m):go(y,m-1);
+$('#next').onclick=()=>view==='ano'?go(y+1,m):go(y,m+1);
+$('#mon').onchange=e=>go(y,+e.target.value);
+$('#yr').onchange=e=>go(+e.target.value,m);
+$('#hoje').onclick=()=>{go(+T.slice(0,4),+T.slice(5,7)-1)};
+$('#new').onclick=()=>open();
+$('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(jobs)],{type:'application/json'}));a.download='copia-agenda-'+T+'.json';a.click()};
+$('#rs input').onchange=async e=>{const old=jobs;try{const l=JSON.parse(await e.target.files[0].text());if(!l.every(j=>j.id&&/^\d{4}-\d\d-\d\d$/.test(j.data)))throw 0;const map=new Map(jobs.map(j=>[j.id,j]));l.forEach(j=>map.set(j.id,j));jobs=[...map.values()];local();$('#note').textContent='Cópia restaurada.';render()}catch(x){jobs=old;$('#note').textContent='Não foi possível restaurar esse arquivo.'}e.target.value=''};
+$('#cancel').onclick=()=>$('#dlg').close();
+
+render();
+(async()=>{
+ try{if(window.claude){db=await claude.use('db');assets=db&&await claude.use('assets')}}catch(e){}
+ if(db){
+  if(!assets)$('#fl').hidden=true;
+  db.collection('servicos').onSnapshot(s=>{jobs=s.docs.map(d=>({...d.data(),id:d.id}));ready=true;$('#note').textContent='';render()},
+   ()=>{$('#note').textContent='Não foi possível carregar a agenda. Recarregue a página.'});
+ }else{
+  try{jobs=JSON.parse(localStorage.getItem('servicos'))||[]}catch(e){}
+  ready=true;$('#bk').hidden=$('#rs').hidden=false;$('#note').textContent='Os dados estão sendo salvos somente neste aparelho.';render();
+ }
+})();
+</script>
+</body>
+</html>
