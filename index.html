@@ -5,52 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda da Carpintaria</title>
 <meta name="claude:search" content="Agenda de serviços para carpinteiro, com calendário mensal e anual, dados do cliente, endereço, fotos, horário, valor e status de cada serviço. Tem tema claro e escuro.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#edefea;--card:#fff;--ink:#1d2822;--mut:#5d6a62;--line:#cdd3cb;--wood:#86481d;--on:#fff;--tape:#f4c430;--ag:#2563a8;--an:#a85d00;--ok:#2e7d46;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151b18;--card:#202824;--ink:#e8ede9;--mut:#9dab a2;--mut:#9daba2;--line:#38443d;--wood:#dc9a62;--on:#1a1008;--ag:#78b0ee;--an:#f0ac4c;--ok:#70c98a;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#151b18;--card:#202824;--ink:#e8ede9;--mut:#9daba2;--line:#38443d;--wood:#dc9a62;--on:#1a1008;--ag:#78b0ee;--an:#f0ac4c;--ok:#70c98a;color-scheme:dark}
+:root{--bg:#f6f7fb;--card:#fff;--ink:#12142b;--mut:#6b7088;--line:#e6e8f0;--wood:#3b5bfd;--on:#fff;--tape:#ff4f8b;--ag:#3b5bfd;--an:#e8397a;--ok:#0e9f7e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#0f1120;--card:#1a1d30;--ink:#eef0fa;--mut:#9da2bd;--line:#2d3149;--wood:#6d85ff;--ag:#7f94ff;--an:#ff6fa3;--ok:#3ccfaa;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0f1120;--card:#1a1d30;--ink:#eef0fa;--mut:#9da2bd;--line:#2d3149;--wood:#6d85ff;--ag:#7f94ff;--an:#ff6fa3;--ok:#3ccfaa;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;transition:background .3s,color .3s}
 main,header{max-width:1100px;margin:auto;padding:14px}
-h1,h2,h3{font-family:'Barlow Condensed',sans-serif;margin:0}
-h1{font-size:2.1rem}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sp{flex:1}
-.tape{height:16px;background:var(--tape) repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 10px) bottom/100% 7px no-repeat}
-button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 12px;text-decoration:none}
-button{cursor:pointer}
-.p{background:var(--wood);border-color:var(--wood);color:var(--on);font-weight:600}
-[aria-pressed=true]{border-color:var(--wood);box-shadow:inset 0 -3px var(--wood)}
+h1,h2,h3{margin:0}h1{font-size:1.6rem}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+button,input,select,textarea,.btn{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 13px;text-decoration:none}
+button,.btn{cursor:pointer;position:relative;overflow:hidden;transition:transform .18s,box-shadow .18s,background .25s,color .25s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 6px 16px #3b5bfd2e}
+button:active,.btn:active{transform:scale(.94)}
+.rip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:currentColor;opacity:.3;pointer-events:none;animation:rip .5s forwards}
+.p,[aria-pressed=true]{background:var(--wood);border-color:var(--wood);color:var(--on);font-weight:600}
 :focus-visible{outline:3px solid var(--tape);outline-offset:1px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
-.stats div{background:var(--card);border-left:5px solid var(--c);padding:8px 12px}
-.stats b{display:block;font:700 1.6rem 'Barlow Condensed',sans-serif}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
-.cal>span{text-align:center;color:var(--mut);font-size:.85rem}
-.day{min-height:84px;padding:4px;display:flex;flex-direction:column;gap:2px;text-align:left;overflow:hidden}
-.today{border:2px solid var(--wood)}
-.day.sel{background:color-mix(in srgb,var(--tape) 28%,var(--card))}
-.chip{font-size:.75rem;white-space:nowrap;border-left:3px solid var(--c);padding-left:3px}
-.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:10px}
+.tabs{position:relative;display:flex;flex-wrap:wrap;background:var(--card);border-radius:99px;padding:4px}
+.tabs button{border:0;background:none;border-radius:99px;z-index:1;color:var(--ink)}
+#pill{position:absolute;left:0;top:0;background:var(--wood);border-radius:99px;transition:all .35s cubic-bezier(.3,1.3,.5,1)}
+.tabs [aria-pressed=true]{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px}
+.box,.cal,.job,.week{background:var(--card);border:1px solid var(--line);border-radius:20px}
+.box{padding:14px}
+.date{padding:0;text-align:center;overflow:hidden}.date header{background:var(--wood);color:#fff;font-weight:600}
+.date b{display:block;font-size:3.6rem;line-height:1.1}
+.ring{width:110px;height:110px;margin:8px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ok) var(--a),var(--an) 0 var(--b),var(--ag) 0 var(--c),var(--line) 0)}
+.ring span{width:84px;height:84px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700;font-size:1.3rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;padding:8px}
+.cal>span{text-align:center;color:var(--mut);font-size:.8rem}
+.day{min-height:84px;padding:4px;display:flex;flex-direction:column;gap:2px;text-align:left;border-color:transparent}
+.today{border:2px solid var(--tape)}
+.day.sel{background:color-mix(in srgb,var(--tape) 16%,var(--card))}
+.chip,.ev{font-size:.72rem;white-space:nowrap;overflow:hidden;border-left:3px solid var(--c);border-radius:5px;padding:0 4px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:10px}
 .year .cal{gap:1px;margin-top:4px}
 .year button.d{padding:3px 0;font-size:.8rem;border:0;background:none}
-.year button.has{background:var(--wood);color:var(--on)}
+.year button.has{background:var(--wood);color:#fff}
+.week{display:grid;grid-template-columns:42px repeat(var(--n),minmax(84px,1fr));margin-top:10px;padding:8px;overflow-x:auto}
+.col{position:relative;height:576px;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
+.hr{height:48px;font-size:.72rem;color:var(--mut)}
+button.ev{position:absolute;left:3px;right:3px;text-align:left;white-space:normal;border-width:0 0 0 3px}
+.wh{border:0;background:none;padding:4px}
 .Agendado{--c:var(--ag)}.and{--c:var(--an)}.ok{--c:var(--ok)}
-.job{background:var(--card);border-left:6px solid var(--c);padding:12px;margin-top:8px;overflow-wrap:anywhere}
-.job h3{font-size:1.35rem}
+.job{border-left:6px solid var(--c);padding:14px;margin-top:10px;overflow-wrap:anywhere}
 .job p{margin:4px 0;white-space:pre-line}
-.job img{width:76px;height:76px;object-fit:cover;border-radius:4px;cursor:zoom-in}
-dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(600px,94vw);padding:16px}
-dialog::backdrop{background:#0009}
+.job img{width:76px;height:76px;object-fit:cover;border-radius:10px;cursor:zoom-in;transition:transform .2s}.job img:hover{transform:scale(1.08)}
+.anim,.job{animation:in .35s ease both}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;width:min(600px,94vw);padding:18px}
+dialog[open]{animation:pop .3s cubic-bezier(.3,1.3,.5,1)}dialog::backdrop{background:#0009}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
-label{display:flex;flex-direction:column;gap:3px;font-weight:500}
-.w{grid-column:1/-1}
+label{display:flex;flex-direction:column;gap:3px;font-weight:500}.w{grid-column:1/-1}
 #msg{color:var(--an);font-weight:600}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@keyframes pop{from{opacity:0;transform:scale(.88)}}
+@keyframes rip{to{transform:scale(14);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="tape"></div>
 <header class="bar">
 <h1>Agenda da Carpintaria</h1><span class="sp"></span>
 <button id="bk" hidden>Baixar cópia</button><label class="btn" id="rs" hidden>Restaurar cópia<input type="file" accept=".json" hidden></label>
@@ -61,7 +76,7 @@ label{display:flex;flex-direction:column;gap:3px;font-weight:500}
 <p id="note" role="status">Carregando a agenda…</p>
 <div class="stats" id="stats"></div>
 <div class="bar">
-<button data-v="mes">Mês</button><button data-v="ano">Ano</button><button data-v="lista">Todos os serviços</button>
+<div class="tabs"><i id="pill"></i><button data-v="dia">Dia</button><button data-v="semana">Semana</button><button data-v="mes">Mês</button><button data-v="ano">Ano</button><button data-v="lista">Todos</button></div>
 <span class="sp"></span>
 <button id="prev" aria-label="Anterior">‹</button><select id="mon" aria-label="Mês"></select><select id="yr" aria-label="Ano"></select><button id="next" aria-label="Próximo">›</button><button id="hoje">Hoje</button>
 </div>
@@ -133,14 +148,40 @@ function render(){
  jobs.sort((a,b)=>(a.data+a.ini).localeCompare(b.data+b.ini));
  years();$('#mon').value=m;
  const mes=jobs.filter(j=>j.data.startsWith(iso(new Date(y,m,1)).slice(0,7)));
- $('#stats').innerHTML=[['Agendado','Agendados'],['Em andamento','Em andamento'],['Concluído','Concluídos']].map(([s,n])=>`<div class="${cls(s)}"><b>${mes.filter(j=>j.status===s).length}</b>${n} em ${M[m]}</div>`).join('')+`<div style="--c:var(--wood)"><b>${money(mes.reduce((a,j)=>a+(+j.valor||0),0))}</b>Total do mês</div>`;
+ dash(mes);
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
- $('#view').innerHTML=view==='mes'?grid(y,m):view==='ano'?'<div class="year">'+M.map((n,i)=>`<div><h3>${n} ${y}</h3>${grid(y,i,1)}</div>`).join('')+'</div>':'';
+ $('#view').innerHTML=view==='mes'?grid(y,m):view==='semana'?week(7):view==='dia'?week(1):view==='ano'?'<div class="year">'+M.map((n,i)=>`<div><h3>${n} ${y}</h3>${grid(y,i,1)}</div>`).join('')+'</div>':'';
  $('#list').innerHTML=(view==='lista'?`<div class="bar"><input id="q" placeholder="Buscar cliente, serviço, endereço" value="${esc(q)}"><select id="fs"><option value="">Todos os status</option>${['Agendado','Em andamento','Concluído'].map(s=>`<option ${s===fs?'selected':''}>${s}</option>`).join('')}</select></div>`:`<h2>Serviços de ${br(sel)}</h2>`)+'<div id="cards"></div>';
- cards();
+ cards();pill();
+ const k=view+y+m+sel;if(k!==last){last=k;const v=$('#view');v.classList.remove('anim');v.offsetWidth;v.classList.add('anim')}
  if(view==='lista'){$('#q').oninput=e=>{q=e.target.value;cards()};$('#fs').onchange=e=>{fs=e.target.value;cards()}}
 }
 
+let last='';
+const D=k=>new Date(k+'T12:00');
+function pill(){const b=$(`[data-v="${view}"]`),p=$('#pill').style;p.left=b.offsetLeft+'px';p.top=b.offsetTop+'px';p.width=b.offsetWidth+'px';p.height=b.offsetHeight+'px'}
+function dash(mes){
+ const n=s=>mes.filter(j=>j.status===s).length,t=mes.length||1,a=n('Concluído')/t*100,b=a+n('Em andamento')/t*100,c=mes.length?100:0;
+ const next=jobs.filter(j=>j.data>=T&&j.status!=='Concluído').slice(0,4);
+ $('#stats').innerHTML=`<div class="box date"><header>${M[+T.slice(5,7)-1]} ${T.slice(0,4)}</header><b>${T.slice(8)}</b>${D(T).toLocaleDateString('pt-BR',{weekday:'long'})}<p>${day(T).length} serviço(s) hoje</p></div>
+<div class="box"><h3>Próximos serviços</h3>${next.map(j=>`<p class="${cls(j.status)}"><i class="dot"></i>${br(j.data).slice(0,5)} ${esc(j.ini)} ${esc(j.cliente)}</p>`).join('')||'<p>Nada pendente.</p>'}</div>
+<div class="box"><h3>${M[m]}</h3><div class="ring" style="--a:${a}%;--b:${b}%;--c:${c}%"><span>${n('Concluído')}/${mes.length}</span></div>${[['Concluído','Concluídos'],['Em andamento','Em andamento'],['Agendado','Agendados']].map(([s,l])=>`<span class="${cls(s)}"><i class="dot"></i>${n(s)} ${l} </span>`).join('')}<p><b>${money(mes.reduce((x,j)=>x+(+j.valor||0),0))}</b> no mês</p></div>`;
+}
+function week(len){
+ const d=D(sel);if(len>1)d.setDate(d.getDate()-(d.getDay()+6)%7);
+ const keys=[...Array(len)].map((_,i)=>{const x=new Date(d);x.setDate(x.getDate()+i);return iso(x)});
+ const min=t=>+t.slice(0,2)*60+ +t.slice(3),all=keys.flatMap(day);
+ const h0=Math.min(7,...all.map(j=>Math.floor(min(j.ini)/60))),h1=Math.max(19,...all.map(j=>Math.ceil(min(j.fim)/60))),px=576/(h1-h0);
+ return `<div class="week" style="--n:${len}"><span></span>${keys.map(k=>`<button class="wh${k===T?' today':''}" data-d="${k}"${k===sel?' aria-pressed="true"':''}>${D(k).toLocaleDateString('pt-BR',{weekday:'short'})} <b>${k.slice(8)}</b></button>`).join('')}
+<div>${[...Array(h1-h0)].map((_,i)=>`<div class="hr" style="height:${px}px">${h0+i}:00</div>`).join('')}</div>
+${keys.map(k=>`<div class="col" style="background-size:100% ${px}px">${day(k).map(j=>`<button class="ev ${cls(j.status)}" data-d="${k}" style="top:${(min(j.ini)/60-h0)*px}px;height:${Math.max(22,(min(j.fim)-min(j.ini))/60*px)}px">🔨 ${esc(j.ini)} ${esc(j.cliente)}</button>`).join('')}</div>`).join('')}</div>`;
+}
+function step(n){
+ if(view==='dia'||view==='semana'){const d=D(sel);d.setDate(d.getDate()+n*(view==='dia'?1:7));sel=iso(d);y=d.getFullYear();m=d.getMonth();render()}
+ else view==='ano'?go(y+n,m):go(y,m+n);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button,.btn');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),i=document.createElement('i');i.className='rip';i.style.left=e.clientX-r.left+'px';i.style.top=e.clientY-r.top+'px';b.append(i);setTimeout(()=>i.remove(),500)},true);
+addEventListener('resize',pill);document.fonts&&document.fonts.ready.then(pill);
 const local=()=>localStorage.setItem('servicos',JSON.stringify(jobs));
 async function put(j){
  const {id,...d}=j;
@@ -194,8 +235,8 @@ $('#list').onclick=async e=>{
 $('#view').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;m=+sel.slice(5,7)-1;if(view==='ano')view='mes';render()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;render()});
 function go(yy,mm){const d=new Date(yy,mm,1);y=d.getFullYear();m=d.getMonth();sel=iso(d).slice(0,7)===T.slice(0,7)?T:iso(d);render()}
-$('#prev').onclick=()=>view==='ano'?go(y-1,m):go(y,m-1);
-$('#next').onclick=()=>view==='ano'?go(y+1,m):go(y,m+1);
+$('#prev').onclick=()=>step(-1);
+$('#next').onclick=()=>step(1);
 $('#mon').onchange=e=>go(y,+e.target.value);
 $('#yr').onchange=e=>go(+e.target.value,m);
 $('#hoje').onclick=()=>{go(+T.slice(0,4),+T.slice(5,7)-1)};
