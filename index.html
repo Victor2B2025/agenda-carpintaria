@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Agenda da Carpintaria</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="claude:search" content="Agenda de serviços para carpinteiro, com calendário mensal e anual, dados do cliente, endereço, fotos, horário, valor e status de cada serviço. Tem tema claro e escuro.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -93,6 +94,7 @@ label{display:flex;flex-direction:column;gap:3px;font-weight:500}.w{grid-column:
 <label>Valor (R$)<input name="valor" type="number" min="0" step="0.01"></label>
 <label>Data<input name="data" type="date" required></label>
 <label>Status<select name="status"><option>Agendado<option>Em andamento<option>Concluído</select></label>
+<label>Pagamento<select name="pago"><option>Pendente<option>Pago</select></label>
 <label>Início<input name="ini" type="time" required></label>
 <label>Término<input name="fim" type="time" required></label>
 <label class="w">Medidas<textarea name="med" rows="2"></textarea></label>
@@ -112,6 +114,7 @@ const money=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const cls=s=>s==='Concluído'?'ok':s==='Em andamento'?'and':'Agendado';
 const br=d=>d.split('-').reverse().join('/');
 const T=iso(new Date());
+let src=f=>f.startsWith('data:')?f:'/_blob/'+f;
 let jobs=[],y=+T.slice(0,4),m=+T.slice(5,7)-1,sel=T,view='mes',edit=null,db=null,assets=null,ready=false,warned='',q='',fs='',del='';
 
 try{const t=localStorage.getItem('tema');if(t)root.dataset.theme=t}catch(e){}
@@ -135,7 +138,7 @@ function card(j){
 <p><b>${esc(j.cliente)}</b> · ${br(j.data)} · ${money(j.valor)}
 ${esc(j.fone)}
 ${esc(j.end)}${j.med?'\nMedidas: '+esc(j.med):''}${j.obs?'\n'+esc(j.obs):''}</p>
-<div class="bar">${(j.fotos||[]).map(f=>`<img alt="Foto do serviço" src="${esc(f.startsWith('data:')?f:'/_blob/'+f)}">`).join('')}</div>
+<div class="bar">${(j.fotos||[]).map(f=>`<img alt="Foto do serviço" src="${esc(src(f))}">`).join('')}</div>
 <div class="bar" data-id="${esc(j.id)}">${['Agendado','Em andamento','Concluído'].map(s=>`<button data-s="${s}" aria-pressed="${j.status===s}">${s}</button>`).join('')}<span class="sp"></span>
 ${n?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${n}">WhatsApp</a>`:''}${j.end?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(j.end)}">Mapa</a>`:''}
 <button data-a="edit">Editar</button><button data-a="del">${del===j.id?'Confirmar exclusão':'Excluir'}</button></div></article>`;
@@ -191,7 +194,7 @@ async function put(j){
  if(!db)try{local()}catch(e){i<0?jobs.pop():jobs[i]=old;throw e}
  render();
 }
-function open(j){
+function openForm(j){
  if(!ready){$('#note').textContent='Aguarde a agenda carregar.';return}
  edit=j||null;warned='';const f=$('#f');f.reset();$('#msg').textContent='';
  $('#dt').textContent=j?'Editar serviço':'Novo serviço';
@@ -227,7 +230,7 @@ $('#list').onclick=async e=>{
  const j=jobs.find(x=>x.id===b.parentNode.dataset.id);if(!j)return;
  try{
   if(b.dataset.s)await put({...j,status:b.dataset.s});
-  else if(b.dataset.a==='edit')open(j);
+  else if(b.dataset.a==='edit')openForm(j);
   else if(del!==j.id){del=j.id;cards()}
   else{if(db)await db.doc('servicos/'+j.id).delete();jobs=jobs.filter(x=>x.id!==j.id);if(!db)local();render()}
  }catch(x){$('#note').textContent='Não foi possível alterar o serviço. Tente de novo.'}
@@ -240,7 +243,7 @@ $('#next').onclick=()=>step(1);
 $('#mon').onchange=e=>go(y,+e.target.value);
 $('#yr').onchange=e=>go(+e.target.value,m);
 $('#hoje').onclick=()=>{go(+T.slice(0,4),+T.slice(5,7)-1)};
-$('#new').onclick=()=>open();
+$('#new').onclick=()=>openForm();
 $('#bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(jobs)],{type:'application/json'}));a.download='copia-agenda-'+T+'.json';a.click()};
 $('#rs input').onchange=async e=>{const old=jobs;try{const l=JSON.parse(await e.target.files[0].text());if(!l.every(j=>j.id&&/^\d{4}-\d\d-\d\d$/.test(j.data)))throw 0;const map=new Map(jobs.map(j=>[j.id,j]));l.forEach(j=>map.set(j.id,j));jobs=[...map.values()];local();$('#note').textContent='Cópia restaurada.';render()}catch(x){jobs=old;$('#note').textContent='Não foi possível restaurar esse arquivo.'}e.target.value=''};
 $('#cancel').onclick=()=>$('#dlg').close();
@@ -258,5 +261,9 @@ render();
  }
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
