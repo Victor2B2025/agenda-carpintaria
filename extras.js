@@ -31,17 +31,17 @@ $('#list').addEventListener('click',e=>{const a=e.target.closest('[data-x]');if(
 
 
 if(SUPABASE_URL&&SUPABASE_KEY){
- const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),urls={},ok=r=>{if(r.error)throw r.error;return r.data};
+ const sb=window.sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),urls={},ok=r=>{if(r.error)throw r.error;return r.data};
  const old=jobs;jobs=[];ready=false;$('#rs').hidden=true;render();
  src=f=>f.startsWith('data:')?f:urls[f]||'';
  const sign=async p=>{if(p.length)ok(await sb.storage.from('fotos').createSignedUrls(p,86400)).forEach(u=>urls[u.path]=u.signedUrl)};
  db={doc:path=>{const id=path.split('/')[1];return{
   set:async dados=>ok(await sb.from('servicos').upsert({id,dados})),
-  delete:async()=>{const f=(jobs.find(j=>j.id===id)?.fotos||[]).filter(x=>!x.startsWith('data:'));ok(await sb.from('servicos').delete().eq('id',id));if(f.length)await sb.storage.from('fotos').remove(f)}}}};
+  delete:async()=>{const f=jobs.filter(j=>j.id===id).flatMap(j=>[...(j.fotos||[]),...(j.depois||[])]).filter(x=>!x.startsWith('data:'));ok(await sb.from('servicos').delete().eq('id',id));if(f.length)await sb.storage.from('fotos').remove(f)}}}};
  assets={upload:async blob=>{const p=crypto.randomUUID()+'.jpg';ok(await sb.storage.from('fotos').upload(p,blob,{contentType:'image/jpeg'}));await sign([p]);return{id:p}}};
  const load=async()=>{try{
    const l=ok(await sb.from('servicos').select('*')).map(r=>({...r.dados,id:r.id}));
-   await sign(l.flatMap(j=>j.fotos||[]).filter(f=>!f.startsWith('data:')));
+   await sign(l.flatMap(j=>[...(j.fotos||[]),...(j.depois||[])]).filter(f=>!f.startsWith('data:')));
    jobs=l;ready=true;localStorage.setItem('cache',JSON.stringify(l));$('#note').textContent='Sincronizado.';
   }catch(e){try{jobs=JSON.parse(localStorage.getItem('cache'))||[]}catch(x){}ready=false;$('#note').textContent='Sem conexão com a nuvem: somente consulta.'}
   render()};
